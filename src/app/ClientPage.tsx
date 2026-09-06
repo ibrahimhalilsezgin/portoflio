@@ -359,24 +359,24 @@ export default function ClientPage({ profile, experiences, projects, comments = 
               responsive={true}
               rotation={-10}
               images={[
-                "/assets/tech/Unofficial_JavaScript_logo_2.svg",
-                "/assets/tech/Typescript_logo_2020.svg",
-                "/assets/tech/Svelte_Logo.svg",
-                "/assets/tech/Tailwind_CSS_Logo.svg",
-                "/assets/tech/Bootstrap_logo.svg",
-                "/assets/tech/Node.js_logo.svg",
-                "/assets/tech/Expressjs.svg",
-                "/assets/tech/PHP-logo.svg",
-                "/assets/tech/Csharp_Logo.svg",
-                "/assets/tech/.NET_Core_Logo.svg",
-                "/assets/tech/Python-logo-notext.svg",
-                "/assets/tech/MongoDB_Logo.svg",
-                "/assets/tech/Database-mysql.svg",
-                "/assets/tech/Docker_%28container_engine%29_logo.svg",
-                "/assets/tech/Cloudflare_Logo.svg",
-                "/assets/tech/Nginx_logo.svg",
-                "/assets/tech/Git-logo.svg",
-                "/assets/tech/Octicons-mark-github.svg"
+                "/assets/tech/Unofficial_JavaScript_logo_2.png",
+                "/assets/tech/Typescript_logo_2020.png",
+                "/assets/tech/Svelte_Logo.png",
+                "/assets/tech/Tailwind_CSS_Logo.png",
+                "/assets/tech/Bootstrap_logo.png",
+                "/assets/tech/Node.js_logo.png",
+                "/assets/tech/Expressjs.png",
+                "/assets/tech/PHP-logo.png",
+                "/assets/tech/Csharp_Logo.png",
+                "/assets/tech/.NET_Core_Logo.png",
+                "/assets/tech/Python-logo-notext.png",
+                "/assets/tech/MongoDB_Logo.png",
+                "/assets/tech/Database-mysql.png",
+                "/assets/tech/Docker_%28container_engine%29_logo.png",
+                "/assets/tech/Cloudflare_Logo.png",
+                "/assets/tech/Nginx_logo.png",
+                "/assets/tech/Git-logo.png",
+                "/assets/tech/Octicons-mark-github.png"
               ]}
               centerContent={
                 <div className="relative">
