@@ -4,21 +4,14 @@
 @custom-variant dark (&:is(.dark-mode *));
 
 @theme {
-  --color-brand: #0284c7;
-  --color-ink: #f8fafc;
+  --color-brand: #1757bb;
+  --color-ink: #ffffff;
   --color-surface: #ffffff;
   --color-card: #f1f5f9;
   --color-line: #e2e8f0;
-  
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  
-  --animate-pulseDot: pulseDot 2s ease-in-out infinite;
-  
-  @keyframes pulseDot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
+
+  --font-sans: "Manrope Variable", Arial, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 
 :root.dark-mode {
@@ -30,151 +23,15 @@
 }
 
 @layer base {
-  html, body {
+  html,
+  body {
     @apply antialiased scroll-smooth;
     font-family: var(--font-sans);
     background-color: var(--color-ink);
     color: #1e293b; /* Default light mode text */
   }
-  
+
   html.dark-mode body {
     color: #e5e7eb; /* Dark mode text */
-  }
-}
-
-@layer utilities {
-  .dot-grid {
-    background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.35) 1px, transparent 0);
-    background-size: 32px 32px;
-  }
-  
-  .dark-mode .dot-grid {
-    background-image: radial-gradient(circle at 1px 1px, rgba(34,45,68,0.35) 1px, transparent 0);
-  }
-  
-  .gradient-text {
-    background: linear-gradient(135deg, #0f172a 0%, var(--color-brand) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .dark-mode .gradient-text {
-    background: linear-gradient(135deg, #fff 0%, var(--color-brand) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .hero-glow {
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%);
-    filter: blur(60px);
-    animation: float 8s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  @media (min-width: 768px) {
-    .hero-glow {
-      width: 500px;
-      height: 500px;
-    }
-  }
-
-  .dark-mode .hero-glow {
-    background: radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%);
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(30px, -30px) scale(1.05); }
-    66% { transform: translate(-20px, 20px) scale(0.95); }
-  }
-
-  .card-lift {
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.3s ease;
-  }
-  
-  .card-lift:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 60px -12px rgba(2, 132, 199, 0.15);
-  }
-
-  .nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: #0284c7;
-    transition: width 0.3s ease;
-  }
-  
-  .nav-link:hover::after {
-    width: 100%;
-  }
-  
-  .nav-scrolled {
-    background: rgba(255, 255, 255, 0.95) !important;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.05);
-  }
-
-  /* ScrollStack */
-  .scroll-stack-scroller {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: visible;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    will-change: scroll-position;
-  }
-  
-  .scroll-stack-inner {
-    padding: 2vh 0.5rem 4rem;
-    min-height: 100vh;
-  }
-
-  @media (min-width: 768px) {
-    .scroll-stack-inner {
-      padding: 6vh 2rem 8rem;
-    }
-  }
-  
-  .scroll-stack-card-wrapper {
-    position: relative;
-  }
-  
-  .scroll-stack-card {
-    transform-origin: top center;
-    will-change: transform, filter;
-    backface-visibility: hidden;
-    transform-style: preserve-3d;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    width: 100%;
-    margin: 20px 0;
-    box-sizing: border-box;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-    position: relative;
-  }
-
-  @media (min-width: 768px) {
-    .scroll-stack-card {
-      margin: 30px 0;
-    }
-  }
-  
-  .scroll-stack-end {
-    width: 100%;
-    height: 1px;
   }
 }

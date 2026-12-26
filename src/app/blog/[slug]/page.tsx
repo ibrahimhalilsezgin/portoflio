@@ -1,29 +1,38 @@
-import dbConnect from '@/lib/db';
-import BlogPost from '@/models/BlogPost';
-import Link from 'next/link';
-import { Calendar, ArrowRight } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { notFound } from 'next/navigation';
+import Image from "next/image";
+import { cache } from "react";
+import dbConnect, { hasDatabase } from "@/lib/db";
+import BlogPost from "@/models/BlogPost";
+import Link from "next/link";
+import CopyCode from "../CopyCode";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { notFound } from "next/navigation";
 
 export const revalidate = 3600;
 
 const SITE_URL = "https://ibrahimhalilsezgin.com";
 
-async function getPost(slug: string) {
+const getPost = cache(async function getPost(slug: string) {
   try {
-    if (process.env.MONGODB_URI) {
+    if (hasDatabase()) {
       await dbConnect();
-      return await BlogPost.findOne({ slug });
+      return await BlogPost.findOne({
+        slug,
+        published: true,
+      });
     }
   } catch {}
   return null;
-}
+});
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const resolvedParams = await params;
   const post = await getPost(resolvedParams.slug);
-  if (!post) return { title: 'Blog Post' };
+  if (!post) return { title: "Blog Post" };
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   return {
@@ -35,11 +44,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: post.excerpt,
       url,
       type: "article",
-      publishedTime: post.createdAt?.toISOString(),
+      publishedTime: (post.publishedAt || post.createdAt)?.toISOString(),
       modifiedTime: post.updatedAt?.toISOString(),
       authors: ["İbrahim Halil Sezgin"],
       tags: post.tags,
-      images: post.coverImage ? [{ url: post.coverImage, alt: post.title }] : [],
+      images: post.coverImage
+        ? [{ url: post.coverImage, alt: post.title }]
+        : [],
     },
     twitter: {
       card: "summary_large_image",
@@ -50,62 +61,87 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const resolvedParams = await params;
-  let post = null;
-
-  try {
-    if (process.env.MONGODB_URI) {
-      await dbConnect();
-      const dbPost = await BlogPost.findOne({ slug: resolvedParams.slug });
-      if (dbPost && (dbPost.published || process.env.NODE_ENV === 'development')) {
-        post = JSON.parse(JSON.stringify(dbPost));
-      }
-    }
-  } catch (err) {
-    console.warn('MongoDB connection fallback:', err);
-  }
-
+  const post = await getPost(resolvedParams.slug);
   if (!post) {
     notFound();
   }
 
+  const published: Date = post.publishedAt || post.createdAt;
+  const headings: { id: string; text: string }[] = [];
+  let code = false;
+  post.content.split("\n").forEach((line: string, i: number) => {
+    if (/^\s*(?:`{3}|~~~)/.test(line)) code = !code;
+    if (!code && /^##\s+/.test(line))
+      headings.push({
+        id: "bolum-" + (i + 1),
+        text: line.slice(3).replace(/[*_`]/g, ""),
+      });
+  });
+  const related = await BlogPost.find({
+    published: true,
+    _id: { $ne: post._id },
+    $or: [
+      { tags: { $in: post.tags || [] } },
+      ...(post.category ? [{ category: post.category }] : []),
+    ],
+  })
+    .sort({ createdAt: -1 })
+    .limit(3)
+    .select("title slug");
   // BlogPosting JSON-LD — critical for GEO and Google rich results
   const blogPostingLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": post.title,
-    "description": post.excerpt,
-    "url": `${SITE_URL}/blog/${post.slug}`,
-    "datePublished": post.createdAt,
-    "dateModified": post.updatedAt || post.createdAt,
-    "author": {
+    headline: post.title,
+    description: post.excerpt,
+    url: `${SITE_URL}/blog/${post.slug}`,
+    datePublished: post.publishedAt || post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
+    author: {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
-      "name": "İbrahim Halil Sezgin",
+      name: "İbrahim Halil Sezgin",
+      url: SITE_URL,
     },
-    "publisher": {
+    publisher: {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
-      "name": "İbrahim Halil Sezgin",
+      name: "İbrahim Halil Sezgin",
+      url: SITE_URL,
     },
-    "mainEntityOfPage": {
+    mainEntityOfPage: {
       "@type": "WebPage",
       "@id": `${SITE_URL}/blog/${post.slug}`,
     },
-    "inLanguage": "tr-TR",
-    "keywords": post.tags?.join(", "),
-    ...(post.coverImage && { "image": post.coverImage }),
+    inLanguage: "tr-TR",
+    keywords: post.tags?.join(", "),
+    ...(post.coverImage && { image: new URL(post.coverImage, SITE_URL).href }),
   };
 
   // BreadcrumbList for this blog post
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE_URL },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${SITE_URL}/blog` },
-      { "@type": "ListItem", "position": 3, "name": post.title, "item": `${SITE_URL}/blog/${post.slug}` },
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: SITE_URL },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Blog",
+        item: `${SITE_URL}/blog`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: post.title,
+        item: `${SITE_URL}/blog/${post.slug}`,
+      },
     ],
   };
 
@@ -113,50 +149,115 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([blogPostingLd, breadcrumbLd]) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([blogPostingLd, breadcrumbLd]).replace(
+            /</g,
+            "\\u003c",
+          ),
+        }}
       />
-      <div className="relative z-10 pt-28 pb-24 px-4 sm:px-6 max-w-3xl mx-auto min-h-screen">
-        <div className="mb-8 reveal">
-          <Link href="/blog" className="inline-flex items-center text-sm font-medium text-slate-500 hover:text-brand transition-colors mb-8">
-            <ArrowRight className="w-4 h-4 mr-2 rotate-180" /> Back to Blog
-          </Link>
-        
-          <div className="flex flex-wrap gap-2 mb-6">
-            {post.tags?.map((tag: string) => (
-              <span key={tag} className="px-3 py-1 bg-brand/10 text-brand font-bold text-xs uppercase tracking-widest rounded-full border border-brand/20">
-                {tag}
-              </span>
-            ))}
-          </div>
-        
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tighter text-slate-800 dark:text-gray-100 mb-6 leading-tight">
-            {post.title}
-          </h1>
-        
-          <div className="flex items-center gap-4 text-sm font-medium text-slate-500 pb-8 border-b border-line">
-            <span className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4" /> 
-              {new Date(post.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            </span>
-          </div>
+      <article className="article">
+        <header className="top">
+          <Link href="/blog">← Tüm yazılar</Link>
+          <Link href="/">İbrahim Halil Sezgin</Link>
+        </header>
+        <h1>{post.title}</h1>
+        <p className="introText">{post.excerpt}</p>
+        <div className="byline">
+          <Link href="/">İbrahim Halil Sezgin</Link>
+          <time dateTime={published.toISOString()}>
+            {published.toLocaleDateString("tr-TR", {
+              dateStyle: "long",
+              timeZone: "Europe/Istanbul",
+            })}
+          </time>
+          <span>
+            {Math.ceil(post.content.trim().split(/\s+/).length / 220)} dk okuma
+          </span>
+          {post.tags?.map((tag: string) => (
+            <Link key={tag} href={"/blog?konu=" + encodeURIComponent(tag)}>
+              {tag}
+            </Link>
+          ))}
         </div>
-
         {post.coverImage && (
-          <div className="w-full aspect-[21/9] rounded-3xl overflow-hidden mb-12 border border-line bg-slate-100 dark:bg-black/20 reveal">
-            <img 
-              src={post.coverImage} 
-              alt={post.title}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          <Image
+            src={post.coverImage}
+            width={1200}
+            height={675}
+            unoptimized
+            alt=""
+            className="hero"
+            loading="eager"
+          />
         )}
-
-        <div className="prose prose-slate dark:prose-invert prose-brand max-w-none prose-headings:tracking-tight prose-a:text-brand prose-a:no-underline hover:prose-a:underline prose-img:rounded-2xl prose-img:border prose-img:border-line reveal">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {headings.length > 1 && (
+          <details className="contents" open>
+            <summary>İçindekiler</summary>
+            <ol>
+              {headings.map((h) => (
+                <li key={h.id}>
+                  <a href={"#" + h.id}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+        <div className="prose prose-slate max-w-none">
+          <ReactMarkdown
+            skipHtml
+            remarkPlugins={[remarkGfm]}
+            components={{
+              pre: ({ children }) => <CopyCode>{children}</CopyCode>,
+              h2: ({ children, node }) => (
+                <h2 id={"bolum-" + node?.position?.start.line}>{children}</h2>
+              ),
+              a: ({ children, href }) => (
+                <a rel="noopener noreferrer" href={href}>
+                  {children}
+                </a>
+              ),
+            }}
+          >
             {post.content}
           </ReactMarkdown>
         </div>
-      </div>
+        {post.sources?.length > 0 && (
+          <section className="endmatter">
+            <h2>Kaynaklar</h2>
+            <p className="introText">
+              Bu yazı aşağıdaki yayınlardan yararlanılarak yapay zekâ desteğiyle
+              hazırlandı.
+            </p>
+            <ul>
+              {post.sources.map(
+                (s: { source: string; title: string; url: string }) => (
+                  <li key={s.url}>
+                    <a href={s.url} rel="noreferrer">
+                      {s.source} · {s.title} ↗
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </section>
+        )}
+        {related.length > 0 && (
+          <section className="endmatter">
+            <h2>İlgili yazılar</h2>
+            <ul>
+              {related.map((p) => (
+                <li key={p.slug}>
+                  <Link href={"/blog/" + p.slug}>{p.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <footer className="endmatter">
+          <Link href="/">İbrahim Halil Sezgin</Link> · Full Stack Developer
+        </footer>
+      </article>
     </>
   );
 }

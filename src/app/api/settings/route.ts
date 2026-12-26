@@ -1,88 +1,59 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/db';
-import Settings from '@/models/Settings';
-import { encrypt, decrypt } from '@/lib/crypto';
-import { cookies } from 'next/headers';
-
-async function checkAuth() {
-  const cookieStore = await cookies();
-  return cookieStore.get('auth_session')?.value === 'true';
-}
-
-function maskKey(key: string | undefined | null) {
-  if (!key) return '';
-  const decrypted = decrypt(key);
-  if (!decrypted) return '';
-  return decrypted.substring(0, 7) + '...' + decrypted.substring(decrypted.length - 4);
-}
-
+import { telegramEnabled, telegramReady } from "@/lib/editor/telegram";
+import dbConnect from "@/lib/db";
+import { isAuthenticated } from "@/lib/session";
+import {
+  config,
+  options,
+  availability,
+  collections,
+  autoReady,
+  saveConfig,
+} from "@/lib/editor/state";
+import BlogPost from "@/models/BlogPost";
+import { week } from "@/lib/editor/catalog";
 export async function GET() {
-  const isAuth = await checkAuth();
-  if (!isAuth) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  try {
-    await dbConnect();
-    let settings = await Settings.findOne({ isSingleton: true });
-    
-    if (!settings) {
-      settings = await Settings.create({ isSingleton: true });
-    }
-
-    return NextResponse.json({
-      activeProvider: settings.activeProvider || 'openai',
-      openaiModel: settings.openaiModel || 'gpt-4o-mini',
-      hasOpenaiApiKey: !!settings.openaiApiKey,
-      maskedOpenaiApiKey: maskKey(settings.openaiApiKey),
-      geminiModel: settings.geminiModel || 'gemini-2.5-flash',
-      hasGeminiApiKey: !!settings.geminiApiKey,
-      maskedGeminiApiKey: maskKey(settings.geminiApiKey),
-      nvidiaModel: settings.nvidiaModel || 'meta/llama-3.1-70b-instruct',
-      hasNvidiaApiKey: !!settings.nvidiaApiKey,
-      maskedNvidiaApiKey: maskKey(settings.nvidiaApiKey),
-    });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
+  if (!(await isAuthenticated())) return new Response(null, { status: 401 });
+  await dbConnect();
+  const c = await config();
+  const runs = await collections()
+    .runs.find({})
+    .sort({ at: -1 })
+    .limit(12)
+    .toArray();
+  const pending = await BlogPost.countDocuments({ published: false });
+  return Response.json(
+    {
+      options: options.parse({
+        ...c,
+        automatic: !telegramEnabled() && c.automatic,
+      }),
+      telegram: telegramEnabled()
+        ? telegramReady()
+          ? "ready"
+          : "incomplete"
+        : "off",
+      ready: availability(c),
+      autoReady: !telegramEnabled() && autoReady(c),
+      unlock: c.since ? c.since + week : null,
+      pending,
+      runs,
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
-
-export async function PUT(request: Request) {
-  const isAuth = await checkAuth();
-  if (!isAuth) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
+export async function PUT(req: Request) {
+  if (!(await isAuthenticated())) return new Response(null, { status: 401 });
   try {
-    const data = await request.json();
     await dbConnect();
-
-    const updateData: any = {};
-    
-    if (data.activeProvider) updateData.activeProvider = data.activeProvider;
-    if (data.openaiModel) updateData.openaiModel = data.openaiModel;
-    if (data.geminiModel) updateData.geminiModel = data.geminiModel;
-    if (data.nvidiaModel) updateData.nvidiaModel = data.nvidiaModel;
-    
-    // Only update API keys if a new one is provided (doesn't contain ...)
-    if (data.openaiApiKey && !data.openaiApiKey.includes('...')) {
-      updateData.openaiApiKey = encrypt(data.openaiApiKey);
-    }
-    if (data.geminiApiKey && !data.geminiApiKey.includes('...')) {
-      updateData.geminiApiKey = encrypt(data.geminiApiKey);
-    }
-    if (data.nvidiaApiKey && !data.nvidiaApiKey.includes('...')) {
-      updateData.nvidiaApiKey = encrypt(data.nvidiaApiKey);
-    }
-
-    await Settings.findOneAndUpdate(
-      { isSingleton: true },
-      updateData,
-      { new: true, upsert: true }
+    await saveConfig(await req.json());
+    return GET();
+  } catch {
+    return Response.json(
+      {
+        error:
+          "Kaydedilemedi. Kaynak, kategori, saat, ücretsiz plan ve anahtar bilgilerini kontrol edin.",
+      },
+      { status: 400 },
     );
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

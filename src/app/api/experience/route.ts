@@ -1,6 +1,8 @@
-import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/db';
-import Experience from '@/models/Experience';
+import { revalidatePath } from "next/cache";
+import { isAuthenticated } from "@/lib/session";
+import { NextResponse } from "next/server";
+import dbConnect from "@/lib/db";
+import Experience from "@/models/Experience";
 
 export async function GET() {
   await dbConnect();
@@ -9,8 +11,10 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!(await isAuthenticated())) return new Response(null, { status: 401 });
   await dbConnect();
   const body = await req.json();
   const newExp = await Experience.create(body);
+  revalidatePath("/");
   return NextResponse.json(newExp);
 }

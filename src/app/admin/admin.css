@@ -1,0 +1,586 @@
+.studio {
+  --forest: #133f36;
+  --paper: #fbfbf8;
+  --ink: #192c27;
+  --dim: #566861;
+  --rule: #d9e0db;
+  --display: "Newsreader", Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100dvh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.studio * {
+  min-width: 0;
+}
+.studio :is(button, a, select, summary) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.studio svg {
+  flex-shrink: 0;
+}
+.studio :is(input, textarea, select) {
+  font-size: 16px;
+  color: var(--ink);
+  accent-color: var(--forest);
+}
+.studio :is(input:not([type="checkbox"]), textarea, select) {
+  width: 100%;
+  border: 1px solid #b6c4bd;
+  background: white;
+  border-radius: 6px;
+  padding: 11px 14px;
+}
+.studio input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.studio :focus-visible {
+  outline: 3px solid #368679;
+  outline-offset: 3px;
+}
+.studio a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studio h1,
+.studio h2,
+.signature {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.036em;
+  line-height: 1.12;
+}
+.studio h1 {
+  font-size: clamp(36px, 4vw, 54px);
+}
+.studio h2 {
+  font-size: 29px;
+}
+.studio p {
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.studio button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.solid,
+.line,
+.remove,
+.jump,
+.back,
+.desk header a,
+.mobilebar,
+.account button,
+.studio nav button,
+.actions,
+.heading,
+.recent,
+.list-tools,
+.row,
+.publish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.solid,
+.line,
+.remove {
+  border-radius: 6px;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 19px;
+}
+.solid {
+  color: white;
+  background: var(--forest);
+}
+.solid:hover {
+  background: #21594c;
+}
+.line,
+.remove {
+  border: 1px solid var(--rule);
+  background: white;
+}
+.line:hover,
+.remove:hover,
+.recent:hover {
+  background: #edf2ee;
+}
+.remove {
+  color: #963631;
+  padding: 13px;
+}
+.studio .err,
+.studio .success {
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: #f9ece5;
+  color: #922c1f;
+  border-radius: 5px;
+}
+.studio .success {
+  background: #e4efe9;
+  color: var(--forest);
+}
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 46% 1fr;
+}
+.login-art {
+  background: var(--forest);
+  color: #f4f5e9;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  justify-content: space-between;
+  padding: clamp(36px, 5vw, 90px);
+  overflow: hidden;
+}
+.signature {
+  font-size: 32px;
+}
+.login-art .signature {
+  max-width: 7em;
+  font-size: clamp(52px, 6.2vw, 100px);
+  margin-top: 8vh;
+}
+.login-art em,
+.console em {
+  color: #c7dace;
+}
+.engraving {
+  position: absolute;
+  inset: 35% 0 0;
+  z-index: -1;
+  background: url("/assets/istanbul-1200.webp") right bottom/auto 85% no-repeat;
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.68;
+}
+.login-art p {
+  color: white;
+  font-size: 13px;
+  align-self: flex-start;
+  padding: 5px 12px;
+  background: var(--forest);
+}
+.entry {
+  display: grid;
+  align-items: center;
+  padding: 95px 9%;
+  position: relative;
+}
+.entry form {
+  width: min(100%, 410px);
+  margin: auto;
+}
+.entry h1 {
+  font-size: clamp(38px, 4.1vw, 56px);
+}
+.entry form > p {
+  margin: 10px 0 34px;
+}
+.back {
+  position: absolute;
+  top: 40px;
+  left: 9%;
+  font-size: 14px;
+}
+.entry label,
+.record label {
+  font-weight: 650;
+  font-size: 14px;
+}
+.entry label {
+  display: block;
+  margin: 20px 0 8px;
+}
+.entry .solid {
+  width: 100%;
+  margin-top: 30px;
+  padding: 15px;
+}
+.pw {
+  position: relative;
+}
+.pw button {
+  position: absolute;
+  right: 4px;
+  inset-block: 3px;
+  padding: 0 14px;
+}
+.studio .pw input {
+  padding-right: 52px;
+}
+.console {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.console aside {
+  background: var(--forest);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 48px 21px 26px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+}
+.console .signature {
+  padding-inline: 14px;
+}
+.studio nav {
+  margin: 50px 0;
+  display: grid;
+  gap: 5px;
+}
+.studio nav button,
+.account button {
+  padding: 12px 14px;
+  color: #e0ebe6;
+  font-weight: 550;
+  border-radius: 6px;
+  gap: 14px;
+  text-align: left;
+}
+.studio nav button[aria-current],
+.studio nav button:hover,
+.account button:hover {
+  background: #ffffff20;
+  color: white;
+}
+.studio nav b {
+  margin-left: auto;
+  font-size: 12px;
+}
+.account {
+  margin-top: auto;
+  border-top: 1px solid #ffffff30;
+  padding-top: 20px;
+}
+.account p {
+  padding: 0 14px 8px;
+  color: #d5e3db;
+  font-size: 13px;
+}
+.desk {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(30px, 5vw, 92px) 80px;
+}
+.desk header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  height: 84px;
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 14px;
+}
+.heading {
+  justify-content: space-between;
+  margin: 46px 0 30px;
+  flex-wrap: wrap;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.metrics button {
+  text-align: left;
+  padding: 26px;
+}
+.metrics button + button {
+  border-left: 1px solid var(--rule);
+}
+.metrics span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--dim);
+  gap: 6px;
+}
+.metrics strong {
+  font: 400 50px/1 var(--display);
+  display: block;
+  margin-top: 24px;
+}
+.metrics button:hover {
+  background: #eef3ee;
+}
+.overview {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 6%;
+  align-items: start;
+  margin-top: 48px;
+}
+.overview h2 {
+  margin-bottom: 20px;
+}
+.schedule {
+  padding: 28px;
+  background: #e7efe9;
+  border-radius: 9px;
+}
+.schedule p + p {
+  margin-top: 18px;
+}
+.jump {
+  margin-top: 25px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--forest);
+}
+.jump:hover {
+  text-decoration: underline;
+}
+.recent,
+.row {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 19px 0;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.recent span,
+.row h3 {
+  font-weight: 680;
+}
+.desk small {
+  display: block;
+  color: var(--dim);
+  font-weight: 500;
+  margin-top: 5px;
+}
+.row p {
+  margin-top: 8px;
+  max-width: 65ch;
+  font-size: 14px;
+}
+.row .actions {
+  flex-shrink: 0;
+}
+.list-tools {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.list-tools label {
+  position: relative;
+  width: min(380px, 100%);
+}
+.list-tools svg {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  color: var(--dim);
+}
+.studio .list-tools input {
+  padding-left: 39px;
+}
+.studio .list-tools select {
+  max-width: 180px;
+}
+.no-data {
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+}
+.record {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.record :is(input:not([type="checkbox"]), textarea) {
+  margin-top: 7px;
+  font-weight: 450;
+}
+.record a {
+  text-decoration: underline;
+}
+.record textarea {
+  resize: vertical;
+}
+.publish {
+  margin-top: 25px;
+}
+.automation {
+  background: white;
+  padding: clamp(16px, 3vw, 36px);
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+}
+.automation h2 {
+  margin-bottom: 6px;
+}
+.automation .flex-wrap,
+.automation label {
+  overflow-wrap: anywhere;
+}
+.automation select {
+  max-width: 117px;
+}
+.automation fieldset {
+  border-block: 1px solid var(--rule);
+  padding: 18px 0 24px;
+}
+.automation legend {
+  float: left;
+  width: 100%;
+}
+.automation legend + * {
+  clear: both;
+}
+.mobilebar {
+  display: none;
+}
+@media (max-width: 960px) {
+  .console {
+    grid-template-columns: 215px minmax(0, 1fr);
+  }
+  .console aside {
+    padding-inline: 10px;
+  }
+  .desk {
+    padding-inline: 26px;
+  }
+  .overview {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .metrics button {
+    padding: 18px;
+  }
+  .metrics span {
+    font-size: 13px;
+  }
+  .metrics svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .gate {
+    display: flex;
+    flex-direction: column;
+  }
+  .login-art {
+    padding: 29px 7%;
+    min-height: 155px;
+  }
+  .login-art .signature {
+    font-size: 37px;
+    margin: 0;
+    max-width: 6em;
+  }
+  .login-art p {
+    display: none;
+  }
+  .engraving {
+    inset: 0 0 0 28%;
+    background-size: auto 93%;
+    opacity: 0.49;
+  }
+  .entry {
+    padding: 88px 7% 40px;
+  }
+  .back {
+    top: 28px;
+    left: 7%;
+  }
+  .console {
+    display: block;
+  }
+  .mobilebar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    background: var(--forest);
+    color: white;
+    z-index: 5;
+    padding: 12px 5%;
+    height: 60px;
+  }
+  .mobilebar button {
+    padding: 7px;
+  }
+  .console aside {
+    display: none;
+  }
+  .console aside.visible-nav {
+    display: flex;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    height: calc(100dvh - 60px);
+    z-index: 4;
+    padding: 20px;
+  }
+  .console .signature,
+  .desk header span {
+    display: none;
+  }
+  .studio nav {
+    margin: 0 0 24px;
+  }
+  .desk {
+    padding: 0 5% 50px;
+  }
+  .desk header {
+    height: 54px;
+    font-size: 13px;
+    justify-content: flex-end;
+  }
+  .heading {
+    margin: 30px 0 24px;
+  }
+  .metrics button {
+    padding: 14px 9px;
+  }
+  .metrics span {
+    min-height: 40px;
+    align-items: start;
+    font-size: 12px;
+  }
+  .metrics strong {
+    font-size: 35px;
+    margin-top: 14px;
+  }
+  .overview {
+    margin-top: 32px;
+  }
+  .row {
+    align-items: start;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .record {
+    grid-template-columns: 100%;
+  }
+  .studio .list-tools select {
+    max-width: 46%;
+  }
+  .automation label {
+    font-size: 13px;
+  }
+}

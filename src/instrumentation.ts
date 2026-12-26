@@ -1,7 +1,2 @@
-import { initCronJobs } from './lib/cron';
-
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    initCronJobs();
-  }
-}
+// Scheduling lives in worker/. Never schedule jobs inside a web server instance.
+export function register() {}
