@@ -377,3 +377,69 @@ test(
     }
   },
 );
+
+for (const failure of [
+  "zaman aşımı",
+  "geçersiz JSON",
+  "çıktı sınırına ulaştı",
+  "metin kontrolü başarısız",
+]) {
+  test(
+    "487 kelime korunur, Cloudflare düzeltmesi yerine Groq tamamlar: " +
+      failure,
+    async () => {
+      mockProviders();
+      const original = "## İlk bölüm\n" + "geliştirme ".repeat(484).trim();
+      const models: string[] = [];
+      const checks: string[] = [];
+      const calls: string[] = [];
+      const response = (data: unknown) =>
+        Response.json({
+          choices: [{ message: { content: JSON.stringify(data) } }],
+        });
+      global.fetch = async (_, opts) => {
+        const req = JSON.parse(String(opts?.body));
+        calls.push(req.model);
+        if (calls.length === 1)
+          return response({
+            relevant: true,
+            angle: "teknik",
+            facts: ["one", "two"],
+          });
+        if (calls.length === 2)
+          return response({ ...draft, content: original });
+        if (calls.length === 3) {
+          if (failure === "zaman aşımı")
+            throw new DOMException("timeout", "TimeoutError");
+          if (failure === "geçersiz JSON") return new Response("{");
+          if (failure === "çıktı sınırına ulaştı")
+            return Response.json({ choices: [{ finish_reason: "length" }] });
+          return response({ content: "## Eksik\nYetersiz." });
+        }
+        if (calls.length === 4)
+          return response({ content: "## Örnek\n" + "uygulama ".repeat(200) });
+        return response({
+          approved: true,
+          independent: false,
+          reason: "uygun",
+        });
+      };
+      const { draft: result } = await createArticle(
+        c,
+        { items: [item], key: "c", score: 90 },
+        "haber",
+        models,
+        checks,
+      );
+      assert.ok(result.content.startsWith(original + "\n\n## Örnek"));
+      assert.ok(checks[0].includes("487 kelime"));
+      assert.ok(models[2].includes(failure));
+      assert.deepEqual(calls.slice(2), [
+        "@cf/openai/gpt-oss-120b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-120b",
+      ]);
+      assert.equal(checkContent(result.content), 689);
+    },
+  );
+}

@@ -45,7 +45,7 @@ export function normalizeContent(content: string, title: string) {
     .join("\n")
     .trim();
 }
-export function checkContent(content: string) {
+function inspectContent(content: string) {
   const words = content.match(/\S+/g)?.length ?? 0;
   const issues: string[] = [];
   if (words < 600 || words > 1500)
@@ -60,6 +60,10 @@ export function checkContent(content: string) {
   if (/(?:ben test ettim|deneyimlerime göre)/iu.test(content))
     issues.push("doğrulanamayan kişisel deneyim ifadesi var");
   if (!/[şğıçöü]/i.test(content)) issues.push("Türkçe karakter bulunamadı");
+  return { words, issues };
+}
+export function checkContent(content: string) {
+  const { words, issues } = inspectContent(content);
   if (issues.length) throw new EditorialError(issues.join(". ") + ".");
   return words;
 }
@@ -88,32 +92,33 @@ export async function createArticle(
     token: k.account ? k.cf : undefined,
     model: "@cf/openai/gpt-oss-120b",
   };
-  let writer: typeof cf | undefined;
+  const deadline = Date.now() + 195000;
   const blocked = new Set<string>();
   async function ask<T>(
     schema: z.ZodType<T>,
     stage: "analysis" | "write" | "repair" | "review",
     instruction: string,
     data: unknown,
+    accept?: (value: T) => void,
   ) {
     const writing = stage === "write" || stage === "repair";
-    const candidates =
-      stage === "repair"
-        ? writer
-          ? [writer]
-          : []
-        : stage === "write"
-          ? [cf, groq]
-          : stage === "analysis"
-            ? [{ ...groq, model: "qwen/qwen3.8-27b" }, cf, groq]
-            : [groq, cf];
+    const candidates = writing
+      ? [cf, groq]
+      : stage === "analysis"
+        ? [{ ...groq, model: "qwen/qwen3.8-27b" }, cf, groq]
+        : [groq, cf];
+    let rejection: EditorialError | undefined;
     for (const p of candidates) {
       if (!p.token || blocked.has(p.url)) continue;
+      const remaining = deadline - Date.now();
+      if (remaining < 1500) throw new EditorialError("Üretim süresi doldu.");
       try {
         const res = await fetch(p.url, {
           method: "POST",
           redirect: "error",
-          signal: AbortSignal.timeout(writing ? 40000 : 20000),
+          signal: AbortSignal.timeout(
+            Math.min(remaining, writing ? 40000 : 20000),
+          ),
           headers: {
             Authorization: "Bearer " + p.token,
             "Content-Type": "application/json",
@@ -141,21 +146,46 @@ export async function createArticle(
           continue;
         }
         const choice = (await res.json()).choices?.[0];
-        if (!choice || choice.finish_reason === "length") throw Error();
+        if (choice?.finish_reason === "length") {
+          models.push(p.model + " çıktı sınırına ulaştı");
+          continue;
+        }
+        if (!choice?.message?.content?.trim()) {
+          models.push(p.model + " boş yanıt");
+          continue;
+        }
         const value = String(choice.message.content)
           .replace(/<think>[\s\S]*?<\/think>/g, "")
           .replace(/^\s*```(?:json)?|```\s*$/g, "")
           .trim();
         const parsed = schema.parse(JSON.parse(value));
-        if (stage === "write") writer = p;
+        accept?.(parsed);
         models.push(p.model);
         return parsed;
-      } catch {
-        models.push(p.model + " yanıt alınamadı");
+      } catch (err) {
+        if (err instanceof EditorialError) {
+          rejection = err;
+          checks.push(p.model + " düzeltmesi reddedildi. " + err.message);
+          models.push(p.model + " metin kontrolü başarısız");
+          continue;
+        }
+        const reason =
+          err instanceof z.ZodError
+            ? "yanıt biçimi geçersiz"
+            : err instanceof SyntaxError
+              ? "geçersiz JSON"
+              : err instanceof Error &&
+                  ["TimeoutError", "AbortError"].includes(err.name)
+                ? "zaman aşımı"
+                : "bağlantı veya yanıt hatası";
+        models.push(p.model + " " + reason);
       }
     }
+    if (rejection) throw rejection;
     throw new EditorialError(
-      "Ücretsiz sağlayıcılardan geçerli yanıt alınamadı. Uygun bir sonraki taramada yeniden denenecek.",
+      "Ücretsiz sağlayıcılardan geçerli yanıt alınamadı. Son deneme: " +
+        (models.at(-1) || "sağlayıcı yapılandırılmamış") +
+        ".",
     );
   }
   const evidence = topic.items.slice(0, 4).map((s) => ({
@@ -201,16 +231,52 @@ export async function createArticle(
       "İlk metin reddedildi. " + error.message + " Bir düzeltme istendi.",
     );
     try {
-      const revised = await ask(
-        article,
-        "repair",
-        instructions +
-          " Önceki metin şu nedenle reddedildi: " +
-          error.message +
-          " Aynı konuda yalnızca verilen kanıtlardan baştan yaz. Eksik bilgiyi uydurma.",
-        { ...input, topic: initial.title },
-      );
-      draft = validate(revised);
+      const body = normalizeContent(initial.content, initial.title);
+      const { words, issues } = inspectContent(body);
+      const expand = words >= 300 && words < 600 && issues.length === 1;
+      if (expand) {
+        const target = 800 - words;
+        checks.push(
+          "Mevcut metin korunarak yaklaşık " +
+            target +
+            " kelimelik ek bölüm istendi.",
+        );
+        const combine = (part: { content: string }) => ({
+          ...initial,
+          content: body + "\n\n" + part.content.trim(),
+        });
+        const part = await ask(
+          z.object({ content: z.string().trim().min(1).max(12000) }),
+          "repair",
+          'Sadece {"content":"## Yeni ara başlık\\n..."} biçiminde JSON döndür. Verilen metni tekrarlama. Sonuna eklenecek yaklaşık ' +
+            target +
+            " kelimelik yeni bir Türkçe bölüm yaz. Kaynaklara dayanarak henüz ele alınmamış etkileri, açıkça varsayımsal bir örneği veya uygulanabilir kontrol adımlarını anlat. Yeni olgu uydurma, dolgu yapma. HTML, bağlantı veya H1 ekleme. Güvenlikte yalnızca savunma önerileri ver.",
+          { ...input, title: initial.title, existing: body },
+          (part) => {
+            if (
+              !/^##[ \t]+\S/.test(part.content) ||
+              part.content.includes(body)
+            )
+              throw new EditorialError("Yeni bir bölüm gerekli.");
+            checkContent(combine(part).content);
+          },
+        );
+        draft = validate(combine(part));
+      } else {
+        const revised = await ask(
+          article,
+          "repair",
+          instructions +
+            " Önceki metin şu nedenle reddedildi: " +
+            error.message +
+            " Aynı konuda yalnızca verilen kanıtlardan baştan yaz. Eksik bilgiyi uydurma.",
+          { ...input, topic: initial.title },
+          (v) => {
+            checkContent(normalizeContent(v.content, v.title));
+          },
+        );
+        draft = validate(revised);
+      }
     } catch (retry) {
       if (!(retry instanceof EditorialError)) throw retry;
       throw new EditorialError("Düzeltme başarısız. " + retry.message);
