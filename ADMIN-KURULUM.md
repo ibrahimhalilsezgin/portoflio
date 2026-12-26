@@ -20,4 +20,4 @@ Panelde Blog otomasyonu altında Groq API anahtarı, Cloudflare hesap kimliği v
 - Yönetici hesabı ve blog yönetimi aynı oturumu kullanır. Oturum sekiz saat sürer. Çıkış yapıldığında ilgili oturum sunucuda da iptal edilir.
 
 
-Vercel Production ortamında PORTFOLIO_MONGODB_URI önceliklidir. Eski sürümün MONGODB_URI değeri geri dönüş için korunur. Yerelde .env.local içindeki MONGODB_URI kullanılır.
+Vercel Production ortamında MONGODB_URI mevcut canlı veritabanını kullanır. Yönetici hesabı portfolio_admins koleksiyonunda tutulur. Yerel admins koleksiyonu ve yerel veritabanı ayrıdır.

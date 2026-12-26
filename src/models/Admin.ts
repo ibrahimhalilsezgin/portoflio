@@ -9,4 +9,9 @@ const AdminSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-export default mongoose.models.Admin || mongoose.model("Admin", AdminSchema);
+export default mongoose.models.Admin ||
+  mongoose.model(
+    "Admin",
+    AdminSchema,
+    process.env.VERCEL_ENV === "production" ? "portfolio_admins" : "admins",
+  );

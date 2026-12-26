@@ -12,7 +12,7 @@ const cached: ConnectionCache = (shared.portfolioMongo ??= {
   promise: null,
 });
 function databaseUri() {
-  return process.env.PORTFOLIO_MONGODB_URI || process.env.MONGODB_URI;
+  return process.env.MONGODB_URI;
 }
 export function hasDatabase() {
   return Boolean(databaseUri());
