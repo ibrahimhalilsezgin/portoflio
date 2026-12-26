@@ -17,22 +17,25 @@ import {
   Trash2,
   ChevronRight,
   Search,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Automation from "./Automation";
+import Seo from "./Seo";
 
 const sections = [
   ["home", "Genel bakış", LayoutDashboard],
   ["blog", "Yazılar", NotebookPen],
   ["settings", "Blog otomasyonu", CalendarClock],
+  ["seo", "SEO", ChartNoAxesCombined],
   ["comment", "Yorumlar", MessageSquare],
   ["project", "Projeler", Layers],
   ["experience", "Deneyim", BriefcaseBusiness],
   ["profile", "Profil", UserRound],
 ] as const;
 type Page = (typeof sections)[number][0];
-type Entity = Exclude<Page, "home" | "settings">;
+type Entity = Exclude<Page, "home" | "settings" | "seo">;
 type Row = {
   _id: string;
   title?: string;
@@ -136,6 +139,8 @@ async function api(path: string, method = "GET", body?: unknown) {
     throw Error("İşlem tamamlanamadı. Alanları ve bağlantıyı kontrol edin.");
   return r.json();
 }
+const loadSeo = () => api("seo");
+
 export default function Panel({ email }: { email: string }) {
   const [page, setPage] = useState<Page>("home"),
     [rows, setRows] = useState(empty),
@@ -150,7 +155,7 @@ export default function Panel({ email }: { email: string }) {
   const [editor, edit] = useState<Row | null>(null),
     [preview, peek] = useState(false),
     [dirty, mark] = useState(false);
-  const kind: Entity = page === "home" || page === "settings" ? "blog" : page;
+  const kind: Entity = page === "home" || page === "settings" || page === "seo" ? "blog" : page;
   const selected = editor || (page === "profile" ? rows.profile[0] : null);
   const drafts = rows.blog.filter((r) => !r.published),
     pending = rows.comment.filter((r) => !r.approved);
@@ -328,7 +333,7 @@ export default function Panel({ email }: { email: string }) {
                 : createNames[kind]
               : sections.find((s) => s[0] === page)?.[1]}
           </h1>
-          {!selected && page !== "comment" && page !== "settings" && (
+          {!selected && page !== "comment" && page !== "settings" && page !== "seo" && (
             <button className="solid" onClick={() => go(kind, { _id: "" })}>
               <Plus size={18} />
               {createNames[kind]}
@@ -417,6 +422,8 @@ export default function Panel({ email }: { email: string }) {
               </section>
             </div>
           </>
+        ) : page === "seo" ? (
+          <Seo load={loadSeo} />
         ) : page === "settings" ? (
           <Automation
             onDirty={mark}

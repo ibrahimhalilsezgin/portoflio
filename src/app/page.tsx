@@ -2,18 +2,22 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight, ArrowUp, MapPin } from "lucide-react";
 import Image from "next/image";
-import "@fontsource/newsreader/400.css";
-import "@fontsource/newsreader/400-italic.css";
+import "@fontsource/newsreader/latin-400.css";
+import "@fontsource/newsreader/latin-ext-400.css";
+import "@fontsource/newsreader/latin-400-italic.css";
+import "@fontsource/newsreader/latin-ext-400-italic.css";
 import dbConnect, { hasDatabase } from "@/lib/db";
-import Profile from "@/models/Profile";
-import Experience from "@/models/Experience";
 import Project from "@/models/Project";
 import Comment from "@/models/Comment";
-import { Activity, Feedback, Navigation, WorkList } from "./ClientPage";
+import { Activity, Feedback, WorkList } from "./ClientPage";
+import { PortfolioHeader } from "./PortfolioHeader";
+import { defaults, projects, jobs } from "@/lib/portfolio-data";
+import { getProfile, getExperience } from "@/lib/portfolio-db";
+import { caseByProject, casePath } from "@/lib/portfolio-cases";
+import { siteUrl as url } from "@/lib/portfolio-seo";
 import "./portfolio.css";
 
 export const revalidate = 3600;
-const url = "https://ibrahimhalilsezgin.com";
 const title = "İbrahim Halil Sezgin | Full Stack Developer, İstanbul";
 const description =
   "İstanbul’da web uygulamaları, API entegrasyonları ve iş akışı otomasyonları geliştiren İbrahim Halil Sezgin’in projeleri, iş deneyimi ve iletişim bilgileri.";
@@ -37,64 +41,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
-const defaults = {
-  name: "İbrahim Halil Sezgin",
-  title: "Full Stack Developer",
-  location: "İstanbul, Türkiye",
-  bio: "Web uygulamaları geliştiriyorum. Jetconnect’te ekiplerin iş akışlarını otomatikleştirdim. wBox.me için WhatsApp mesajlarını işletmelerin kendi sistemlerine bağlayan bir API geliştirdim.",
-  about:
-    "Bir uygulamanın kullanıcı arayüzünden veritabanına kadar tüm katmanlarında çalışıyorum. wBox.me’de WhatsApp mesajlarını anlık olarak iletmek için WebSocket kullandım. Jetconnect’te n8n ve Apify ile veri toplama süreçlerini birbirine bağladım.",
-  email: "ibrahimhalilsezgin@proton.me",
-  githubUsername: "ibrahimhalilsezgin",
-  githubUrl: "https://github.com/ibrahimhalilsezgin",
-  linkedinUrl: "https://linkedin.com/in/ibrahimhalilsezgin",
-};
-const projects = [
-  {
-    title: "wBox.me",
-    description:
-      "İşletmelerin WhatsApp mesajlarını kendi uygulamalarından yönetmesini sağlayan API ve otomasyon platformu.",
-    projectUrl: "https://wbox.me/",
-    categories: ["saas", "api"],
-  },
-  {
-    title: "Uzman Şirketim",
-    description:
-      "Yazılım ve tasarım ajansı için hizmetlerini ve müşteri projelerini sergileyen bir site geliştirdim.",
-    projectUrl: "https://agency.uzmansirketim.com/tr",
-    categories: ["web"],
-  },
-  {
-    title: "Hür Gazete",
-    description:
-      "Yerel haberleri gündem, ekonomi ve spor gibi başlıklar altında bir araya getiren haber sitesini geliştirdim.",
-    projectUrl: "https://hurgazete.com/",
-    categories: ["web"],
-  },
-];
-const jobs = [
-  {
-    year: "2026",
-    role: "Full Stack Developer",
-    company: "Jetconnect",
-    description:
-      "Node.js ve TypeScript ile web servisleri geliştirdim. n8n ve Apify ile veri toplama ve iş akışlarını otomatikleştirdim.",
-  },
-  {
-    year: "2025 – 2026",
-    role: "Yazılım stajyeri",
-    company: "DOS INDUSTRIES",
-    description:
-      "Şirket içi süreçlere yönelik özel yazılımların tasarımında ve geliştirilmesinde görev aldım.",
-  },
-  {
-    year: "2020 – 2025",
-    role: "Bağımsız yazılım geliştirici",
-    company: "Serbest çalışma",
-    description:
-      "Müşteriler için web uygulamaları, REST API’leri ve otomasyon çözümleri geliştirdim.",
-  },
-];
 type Note = { name: string; role: string; content: string; _id: string };
 type Data = {
   profile: typeof defaults;
@@ -113,9 +59,9 @@ async function portfolio(): Promise<Data> {
   try {
     await dbConnect();
     const [person, work, experience, comments] = await Promise.all([
-      Profile.findOne().lean(),
+      getProfile(),
       Project.find().sort({ order: 1, createdAt: -1 }).lean(),
-      Experience.find().sort({ order: 1, createdAt: -1 }).lean(),
+      getExperience(),
       Comment.find({ approved: true }).sort({ createdAt: -1 }).lean(),
     ]);
     return JSON.parse(
@@ -196,6 +142,7 @@ export default async function Page() {
         jobTitle: role,
         description: bio,
         sameAs: [profile.githubUrl, profile.linkedinUrl],
+        knowsAbout: ["Web uygulaması geliştirme", "API entegrasyonu", "İş akışı otomasyonu", "WebSocket", "TypeScript"],
         homeLocation: { "@type": "Place", name: location },
       },
     ],
@@ -208,39 +155,7 @@ export default async function Page() {
           __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
-      <a className="skip" href="#main">
-        İçeriğe geç
-      </a>
-      <header>
-        <div className="wrap bar">
-          <a className="word" href="#top" aria-label={name + " ana sayfa"}>
-            <svg
-              viewBox="0 0 72 32"
-              width="63"
-              height="30"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.55"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M1 26h70M3 22h5v-5h5v5h4V10l6-9 6 9v12h4v-3h4v3h4V8l1-4 1 4v14h2a8 8 0 0 1 16 0h2V8l1-4 1 4v14h5M15 11h16m-15 4h14m23-1V9m-32 9v4m4-4v4M9 30h13m5 0h7m11 0h17" />
-            </svg>
-            {location}
-          </a>
-          <Navigation>
-            <a href="#projects">Projeler</a>
-            <a href="#experience">Deneyim</a>
-            <a href="#about">Hakkımda</a>
-            <Link prefetch={false} href="/blog">
-              Blog
-            </Link>
-          </Navigation>
-          <a href="#contact" className="contact">
-            İletişim <ArrowUpRight size={17} />
-          </a>
-        </div>
-      </header>
+      <PortfolioHeader name={name} location={location} />
       <main id="main">
         <section className="wrap intro">
           <h1>
@@ -271,6 +186,7 @@ export default async function Page() {
           <WorkList categories={ordered.map((p) => p.categories || [])}>
             {ordered.map((p) => {
               const i = projectIndex(p.projectUrl);
+              const study = caseByProject(p.projectUrl);
               const cover = covers[i];
               const local = projects[i];
               const text =
@@ -291,7 +207,7 @@ export default async function Page() {
                     <div className="plate">
                       <Image
                         src={"/assets/" + cover + ".webp"}
-                        alt=""
+                        alt={study?.image?.alt || heading}
                         width={800}
                         height={524}
                         unoptimized
@@ -304,23 +220,24 @@ export default async function Page() {
                     <h3>{heading}</h3>
                     <p>{text}</p>
                     {captions[i] && <small>{captions[i]}</small>}
-                    {i !== 0 && (
+                    {
                       <span>
-                        Siteyi ziyaret et
-                        <ArrowUpRight size={17} />
+                        {study ? "Projeyi incele" : "Siteyi ziyaret et"}
+                        <ArrowUpRight size={17} aria-hidden="true" />
                       </span>
-                    )}
+                    }
                   </div>
                 </>
               );
-              return i === 0 ? (
-                <article key={p.projectUrl} className="work archive">
+              const className = cover ? "work" : "work archive";
+              return study ? (
+                <Link key={p.projectUrl + p.title} prefetch={false} className={className} href={casePath(study.slug)}>
                   {body}
-                </article>
+                </Link>
               ) : (
                 <a
                   key={p.projectUrl + p.title}
-                  className={cover ? "work" : "work archive"}
+                  className={className}
                   href={p.projectUrl}
                 >
                   {body}
@@ -328,38 +245,22 @@ export default async function Page() {
               );
             })}
           </WorkList>
+          <Link className="detail-link" href="/projeler" prefetch={false}>Proje sayfaları ↗</Link>
         </section>
         <section className="wrap folio-section split" id="experience">
-          <h2>İş deneyimi</h2>
           <div>
-            {experience.map((e) => {
-              const local = jobs.find(
-                (j) =>
-                  j.company === e.company ||
-                  (j === jobs[2] && e.company === "Self-employed"),
-              );
-              const translated =
-                local &&
-                /^(Building web applications|During my internship|Web development projects)/.test(
-                  e.description,
-                );
-              return (
-                <article key={e.company + e.year + e.role}>
-                  <small>
-                    {e.year
-                      .replace("2026 - 2026", "2026")
-                      .replace("Present", "Günümüz")}
-                  </small>
-                  <h3>
-                    {e.company === "Self-employed"
-                      ? "Serbest çalışma"
-                      : e.company}
-                  </h3>
-                  <b>{translated ? local.role : e.role}</b>
-                  <p>{translated ? local.description : e.description}</p>
-                </article>
-              );
-            })}
+            <h2>İş deneyimi</h2>
+            <Link className="detail-link" href="/deneyim" prefetch={false}>Deneyim sayfası ↗</Link>
+          </div>
+          <div>
+            {experience.map((job) => (
+              <article key={job.company + job.year + job.role}>
+                <small>{job.year}</small>
+                <h3>{job.company}</h3>
+                <b>{job.role}</b>
+                <p>{job.description}</p>
+              </article>
+            ))}
           </div>
         </section>
         <section className="wrap folio-section split" id="about">
@@ -377,6 +278,7 @@ export default async function Page() {
               TypeScript, React, Next.js, Node.js, MongoDB, MySQL, Docker, n8n
               ve Apify.
             </p>
+            <Link className="detail-link" href="/hakkimda" prefetch={false}>Çalışma alanlarım ↗</Link>
             <Activity username={profile.githubUsername} />
             {comments.map((c) => (
               <blockquote key={c._id}>
@@ -399,6 +301,7 @@ export default async function Page() {
         <div className="wrap folio-section">
           <h2>İletişim</h2>
           <p>İş fırsatları ve proje teklifleri için bana ulaşabilirsiniz.</p>
+          <Link className="detail-link" href="/iletisim" prefetch={false}>İletişim bilgileri ↗</Link>
           <a className="address" href={"mailto:" + profile.email}>
             {profile.email}
             <ArrowUpRight />

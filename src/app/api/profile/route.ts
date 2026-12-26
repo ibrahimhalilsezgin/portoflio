@@ -33,5 +33,6 @@ export async function PUT(req: Request) {
     upsert: true,
   });
   revalidatePath("/");
+  revalidatePath("/(folio)", "layout");
   return NextResponse.json(profile);
 }

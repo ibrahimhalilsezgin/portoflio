@@ -16,5 +16,6 @@ export async function POST(req: Request) {
   const body = await req.json();
   const newExp = await Experience.create(body);
   revalidatePath("/");
+  revalidatePath("/deneyim");
   return NextResponse.json(newExp);
 }

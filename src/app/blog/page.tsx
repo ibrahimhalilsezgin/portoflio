@@ -111,7 +111,7 @@ export default async function Blog({ searchParams }: Query) {
     <div className="sheet">
       <header className="top">
         <Link href="/">← İbrahim Halil Sezgin</Link>
-        <Link href="/#contact">İletişim ↗</Link>
+        <Link href="/iletisim">İletişim ↗</Link>
       </header>
       <h1 className="index-title">Yazılar</h1>
       <p className="introText">

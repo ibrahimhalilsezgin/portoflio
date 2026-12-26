@@ -584,3 +584,18 @@
     font-size: 13px;
   }
 }
+
+.seo-dashboard { display: grid; gap: 1.5rem; }
+.seo-dashboard section { min-width: 0; border: 1px solid var(--rule); padding: clamp(1rem, 3vw, 1.5rem); }
+.seo-dashboard h2 { margin: 0 0 .55rem; }
+.seo-dashboard h3 { margin: 1rem 0 .45rem; }
+.seo-dashboard p + p { margin-top: .3rem; }
+.seo-dashboard a { text-decoration: underline; text-underline-offset: .2em; }
+.seo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.seo-table { overflow-x: auto; margin-block: .75rem .25rem; }
+.seo-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.seo-table :is(th, td) { padding: .65rem .75rem; border-bottom: 1px solid var(--rule); }
+.seo-table tbody th { font-weight: 500; overflow-wrap: anywhere; }
+.seo-table td { white-space: nowrap; }
+.seo-values { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: .75rem; }
+.seo-values dd { font-size: 1.25rem; font-weight: 700; }

@@ -1,0 +1,110 @@
+.portfolio-details { min-height: 100svh; }
+
+.breadcrumbs ol,
+.case-links {
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs ol,
+.detail-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.25rem;
+}
+
+.breadcrumbs {
+  color: var(--soft);
+  font-size: .875rem;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-inline-end: 1.25rem;
+  color: var(--soft);
+}
+
+.detail-heading {
+  margin-block: clamp(2rem, 7vw, 5rem) 2.75rem;
+}
+
+.detail-heading h1 {
+  max-width: 19ch;
+  margin: 1rem 0 .65rem;
+  font: 400 clamp(2.35rem, 7vw, 5rem)/1.03 var(--serif);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.detail-heading p,
+.detail-copy { max-width: 65ch; }
+
+.detail-heading p {
+  color: var(--soft);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.detail-copy {
+  display: grid;
+  gap: 1.5rem;
+  line-height: 1.65;
+}
+
+.detail-copy h2,
+.related-cases h2 {
+  font: 400 clamp(1.6rem, 4vw, 2.15rem)/1.15 var(--serif);
+}
+
+.detail-copy p + p,
+.detail-copy h2 + p { margin-top: .55rem; }
+
+.detail-related a,
+.contact-details a,
+.detail-copy section > a { text-decoration: underline; }
+
+.detail-focus { color: var(--soft); }
+.contact-details { font-style: normal; overflow-wrap: anywhere; }
+.contact-details .detail-related { margin-top: 1rem; }
+
+.case-image img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.case-links { max-width: 65ch; }
+.case-links li { border-top: 1px solid var(--line); }
+.case-links li:last-child { border-bottom: 1px solid var(--line); }
+
+.case-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.case-links small {
+  display: block;
+  margin-top: .2rem;
+  color: var(--soft);
+}
+
+.related-cases,
+.case-links + .detail-related { margin-top: 2.5rem; }
+.related-cases h2 { margin-bottom: 1rem; }
+
+.experience-list article {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.detail-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 4rem;
+  border-top: 1px solid var(--line);
+  padding-block: 1.5rem;
+  color: var(--soft);
+}

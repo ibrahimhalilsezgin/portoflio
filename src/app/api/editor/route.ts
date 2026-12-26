@@ -1,9 +1,11 @@
+import { after } from "next/server";
 import { sendDraft } from "@/lib/editor/telegram";
 import { timingSafeEqual } from "node:crypto";
 import dbConnect from "@/lib/db";
 import { isAuthenticated } from "@/lib/session";
 import { run } from "@/lib/editor/run";
 import { refreshBlog } from "@/lib/editor/cache";
+import { weeklySeoReport } from "@/lib/seo/report";
 export const maxDuration = 240;
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -38,6 +40,10 @@ export async function POST(req: Request) {
             "Gönderilemedi. Telegram ayarlarını ve taslağın hâlâ yayında olmadığını kontrol et.",
         });
       }
+    }
+    if (action === "tick") {
+      const now = Date.now();
+      after(() => weeklySeoReport(now).catch(() => console.error("Haftalık SEO özeti tamamlanamadı.")));
     }
     const result = await run(action);
     if ("publishedSlug" in result && result.publishedSlug)

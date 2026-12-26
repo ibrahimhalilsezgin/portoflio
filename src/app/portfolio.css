@@ -42,6 +42,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
+.detail-link {
+  display: inline-block;
+  margin-top: .75rem;
+  text-decoration: underline;
+}
 .skip {
   position: absolute;
   top: -90px;

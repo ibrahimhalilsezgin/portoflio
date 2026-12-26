@@ -37,6 +37,14 @@ async function api(method: string, body: FormData) {
   if (!res.ok || !(await res.json()).ok)
     throw Error("Telegram isteği başarısız.");
 }
+export async function sendTelegramText(text: string) {
+  if (!telegramReady()) throw Error("Telegram kurulumu eksik.");
+  const form = new FormData();
+  form.set("chat_id", process.env.TELEGRAM_CHAT_ID!);
+  form.set("text", text);
+  form.set("protect_content", "true");
+  await api("sendMessage", form);
+}
 export async function sendDraft(id: string) {
   if (!telegramReady()) throw Error("Telegram kurulumu eksik.");
   const p = await BlogPost.findOne({ _id: id, published: false });

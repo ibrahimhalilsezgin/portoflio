@@ -16,6 +16,7 @@ export async function PUT(
     returnDocument: "after",
   });
   revalidatePath("/");
+  revalidatePath("/deneyim");
   return NextResponse.json(updated);
 }
 
@@ -28,5 +29,6 @@ export async function DELETE(
   const { id } = await params;
   await Experience.findByIdAndDelete(id);
   revalidatePath("/");
+  revalidatePath("/deneyim");
   return NextResponse.json({ success: true });
 }
