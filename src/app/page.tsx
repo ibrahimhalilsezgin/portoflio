@@ -14,6 +14,7 @@ import { PortfolioHeader } from "./PortfolioHeader";
 import { defaults, projects, jobs } from "@/lib/portfolio-data";
 import { getProfile, getExperience } from "@/lib/portfolio-db";
 import { caseByProject, casePath } from "@/lib/portfolio-cases";
+import { marketPackages, marketPath } from "@/lib/market-packages";
 import { siteUrl as url } from "@/lib/portfolio-seo";
 import "./portfolio.css";
 
@@ -246,6 +247,49 @@ export default async function Page() {
             })}
           </WorkList>
           <Link className="detail-link" href="/projeler" prefetch={false}>Proje sayfaları ↗</Link>
+        </section>
+        <section className="wrap folio-section" id="market">
+          <div className="sectionTitle">
+            <h2>Market</h2>
+            <Link prefetch={false} href="/market">
+              Tüm paketler ↗
+            </Link>
+          </div>
+          {marketPackages.map((pkg) => {
+            const liveHref = pkg.demoUrl || marketPath(pkg.slug);
+            return (
+              <a
+                key={pkg.slug}
+                className="work"
+                href={liveHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <div className="plate">
+                  <Image
+                    src={pkg.image.src}
+                    alt={pkg.image.alt}
+                    width={1440}
+                    height={940}
+                    unoptimized
+                    loading="lazy"
+                  />
+                </div>
+                <div className="caption">
+                  <h3>{pkg.name}</h3>
+                  <p>{pkg.summary}</p>
+                  <small>{pkg.stack}</small>
+                  <span>
+                    Canlı demoyu aç
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+          <Link className="detail-link" href="/market" prefetch={false}>
+            Market sayfası ve paket detayları ↗
+          </Link>
         </section>
         <section className="wrap folio-section split" id="experience">
           <div>

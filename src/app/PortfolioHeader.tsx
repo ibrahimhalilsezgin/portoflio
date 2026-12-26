@@ -16,6 +16,7 @@ export function PortfolioHeader({ name, location }: { name: string; location: st
           </Link>
           <Navigation>
             <Link prefetch={false} href="/projeler">Projeler</Link>
+            <Link prefetch={false} href="/market">Market</Link>
             <Link prefetch={false} href="/deneyim">Deneyim</Link>
             <Link prefetch={false} href="/hakkimda">Hakkımda</Link>
             <Link prefetch={false} href="/blog">Blog</Link>
